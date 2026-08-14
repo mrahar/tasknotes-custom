@@ -39,6 +39,7 @@ import {
 } from "../utils/pomodoroStats";
 import { shouldPersistLastSelectedTask, shouldPersistPomodoroState } from "./pomodoroPersistence";
 import { PomodoroTicker } from "./PomodoroTicker";
+import { PomodoroJournalLogger } from "./PomodoroJournalLogger";
 import {
 	clampPomodoroDurationSeconds,
 	formatLocalTimestamp,
@@ -77,6 +78,7 @@ export class PomodoroService {
 	private lastWorkSessionTaskPath?: string;
 	private completionInProgress = false;
 	private taskFileRenameUnsubscribe?: () => void;
+	private journalLogger: PomodoroJournalLogger;
 
 	private translate(key: TranslationKey, variables?: InterpolationValues): string {
 		return this.plugin.i18n.translate(key, variables);
@@ -84,6 +86,7 @@ export class PomodoroService {
 
 	constructor(plugin: TaskNotesPlugin) {
 		this.plugin = plugin;
+		this.journalLogger = new PomodoroJournalLogger(plugin);
 		this.state = {
 			isRunning: false,
 			timeRemaining: plugin.settings.pomodoroWorkDuration * 60, // Default work duration in seconds
@@ -904,6 +907,9 @@ export class PomodoroService {
 
 		// Add session to history
 		await this.addSessionToHistory(session);
+
+		// Append a visible row to the daily-note journal table (work sessions only)
+		await this.journalLogger.logWorkSession(session);
 
 		// Emit completion event
 		this.plugin.emitter.trigger(EVENT_POMODORO_COMPLETE, {

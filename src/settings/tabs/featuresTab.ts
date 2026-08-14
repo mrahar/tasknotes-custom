@@ -509,6 +509,37 @@ export function renderFeaturesTab(
 			group.addSetting(
 				(setting) =>
 					void configureToggleSetting(setting, {
+						name: "Log to journal table",
+						desc: "Append a visible Markdown table row to the daily note when a work session completes (Persian digits). Independent of the storage location above.",
+						getValue: () => plugin.settings.pomodoroJournalTableEnabled,
+						setValue: async (value: boolean) => {
+							plugin.settings.pomodoroJournalTableEnabled = value;
+							save();
+							renderFeaturesTab(container, plugin, save);
+						},
+					})
+			);
+
+			if (plugin.settings.pomodoroJournalTableEnabled) {
+				group.addSetting(
+					(setting) =>
+						void configureTextSetting(setting, {
+							name: "Journal table heading",
+							desc: "The heading under which pomodoro rows are appended in the daily note.",
+							placeholder: "## 🍅 پومودورو‌های امروز",
+							getValue: () => plugin.settings.pomodoroJournalTableHeading,
+							setValue: async (value: string) => {
+								plugin.settings.pomodoroJournalTableHeading =
+									value.trim() || "## 🍅 پومودورو‌های امروز";
+								save();
+							},
+						})
+				);
+			}
+
+			group.addSetting(
+				(setting) =>
+					void configureToggleSetting(setting, {
 						name: translate("settings.features.pomodoroSound.enabledName"),
 						desc: translate("settings.features.pomodoroSound.enabledDesc"),
 						getValue: () => plugin.settings.pomodoroSoundEnabled,

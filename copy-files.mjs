@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { copyFile, mkdir, access, constants, readFile } from 'fs/promises';
+import { copyFile, mkdir, access, constants, readFile, readdir } from 'fs/promises';
 import { join, resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { homedir } from 'os';
@@ -69,6 +69,26 @@ async function copyToDestination(destPath) {
     });
 
     await Promise.all(copyPromises);
+
+    // Copy ambient sound assets (sounds/*.ogg) into <dest>/sounds/
+    try {
+        const soundsSrc = resolve('sounds');
+        await access(soundsSrc, constants.F_OK);
+        const soundFiles = (await readdir(soundsSrc)).filter((f) => f.endsWith('.ogg'));
+        if (soundFiles.length > 0) {
+            const soundsDest = join(resolvedPath, 'sounds');
+            await mkdir(soundsDest, { recursive: true });
+            await Promise.all(
+                soundFiles.map((f) => copyFile(join(soundsSrc, f), join(soundsDest, f)))
+            );
+            console.log(`✅ Copied ${soundFiles.length} sound files to: ${soundsDest}`);
+        }
+    } catch (err) {
+        if (!(err && err.code === 'ENOENT')) {
+            console.warn(`⚠️  Warning: could not copy sounds: ${err?.message || err}`);
+        }
+    }
+
     console.log(`✅ Files copied to: ${resolvedPath}`);
 }
 

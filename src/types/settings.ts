@@ -125,6 +125,8 @@ export interface TaskNotesSettings {
 	pomodoroSoundEnabled: boolean;
 	pomodoroSoundVolume: number; // 0-100
 	pomodoroStorageLocation: "plugin" | "daily-notes"; // where to store pomodoro history data
+	pomodoroJournalTableEnabled: boolean; // append a visible Persian table row to the daily note on work completion
+	pomodoroJournalTableHeading: string; // heading of the visible journal table
 	pomodoroMobileSidebar: "tab" | "left" | "right"; // where to open pomodoro view on mobile
 	showPomodoroInStatusBar: boolean;
 	// Editor settings

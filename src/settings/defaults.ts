@@ -281,6 +281,8 @@ export const DEFAULT_SETTINGS: TaskNotesSettings = {
 	pomodoroSoundEnabled: true,
 	pomodoroSoundVolume: 50,
 	pomodoroStorageLocation: "plugin",
+	pomodoroJournalTableEnabled: false,
+	pomodoroJournalTableHeading: "## 🍅 پومودورو‌های امروز",
 	pomodoroMobileSidebar: "tab",
 	showPomodoroInStatusBar: true,
 	// Editor defaults
